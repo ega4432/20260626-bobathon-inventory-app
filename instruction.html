@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBM Bob ハンズオン</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans JP', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+            padding-left: 280px;
+        }
+        
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        
+        .floating-toc {
+            position: fixed;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 240px;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .floating-toc ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .floating-toc li {
+            margin-bottom: 12px;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .floating-toc li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #a8a8a8;
+            font-size: 1.2em;
+            line-height: 1;
+        }
+        
+        .floating-toc a {
+            color: #a8a8a8;
+            text-decoration: none;
+            display: block;
+            transition: all 0.2s;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        
+        .floating-toc a:hover {
+            color: #0f62fe;
+            text-decoration: none;
+        }
+        
+        .floating-toc a.active {
+            color: #0f62fe;
+            font-weight: 600;
+        }
+        
+        .floating-toc a.active::before {
+            color: #0f62fe;
+        }
+        
+        @media (max-width: 1400px) {
+            body {
+                padding-left: 20px;
+            }
+            
+            .floating-toc {
+                display: none;
+            }
+        }
+        
+        h1 {
+            color: #0f62fe;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #0f62fe;
+        }
+        
+        h2 {
+            color: #0f62fe;
+            font-size: 2em;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        h3 {
+            color: #161616;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        
+        h4 {
+            color: #525252;
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+        
+        strong {
+            font-weight: 600;
+            font-size: 1em;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: white;
+        }
+        
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #0f62fe;
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f4f4f4;
+        }
+        
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'IBM Plex Mono', "Courier New", Courier, monospace;
+            font-size: 0.9em;
+            color: #da1e28;
+        }
+        
+        .code-block-wrapper {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #0f62fe;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            z-index: 10;
+        }
+        
+        .copy-button:hover {
+            background-color: #0353e9;
+        }
+        
+        .copy-button:active {
+            background-color: #002d9c;
+        }
+        
+        .copy-button.copied {
+            background-color: #24a148;
+        }
+        
+        pre {
+            background-color: #262626;
+            color: #f4f4f4;
+            padding: 20px;
+            padding-top: 45px;
+            border-radius: 5px;
+            overflow-x: auto;
+            border-left: 4px solid #0f62fe;
+        }
+        
+        pre code {
+            background-color: transparent;
+            color: #f4f4f4;
+            padding: 0;
+        }
+        
+        .toc {
+            background-color: #f4f4f4;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 30px 0;
+        }
+        
+        .toc h2 {
+            margin-top: 0;
+        }
+        
+        .toc ol {
+            margin-left: 20px;
+        }
+        
+        .toc a {
+            color: #0f62fe;
+            text-decoration: none;
+        }
+        
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .badge-time {
+            background-color: #d2a106;
+            color: white;
+        }
+        
+        .badge-mode {
+            background-color: #0f62fe;
+            color: white;
+        }
+        
+        .note {
+            background-color: #e5f6ff;
+            border-left: 4px solid #0f62fe;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background-color: #fff1f1;
+            border-left: 4px solid #da1e28;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        details {
+            background-color: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        details .copy-button {
+            top: 15px;
+            right: 15px;
+        }
+        
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: #0f62fe;
+            padding: 5px;
+            margin-bottom: 10px;
+        }
+        
+        summary:hover {
+            background-color: #e0e0e0;
+            border-radius: 3px;
+        }
+        
+        a {
+            color: #0f62fe;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        .folder-structure {
+            background-color: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'IBM Plex Mono', "Courier New", Courier, monospace;
+            font-size: 0.9em;
+        }
+    </style>
+    <script>
+        function copyToClipboard(button, text) {
+            navigator.clipboard.writeText(text).then(function() {
+                const originalText = button.textContent;
+                button.textContent = 'コピー完了!';
+                button.classList.add('copied');
+                setTimeout(function() {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(function(err) {
+                console.error('コピーに失敗しました:', err);
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // プロンプトブロックにコピーボタンを追加（detailsの中にあるものとフォルダ構成は除外）
+            document.querySelectorAll('pre code').forEach(function(codeBlock) {
+                const pre = codeBlock.parentElement;
+                
+                // detailsの中にあるpreは既にdetailsレベルでボタンを追加するのでスキップ
+                if (pre.closest('details')) {
+                    return;
+                }
+                
+                // フォルダ構成のコードブロックはスキップ（ツリー構造を含むもの）
+                const codeText = codeBlock.textContent;
+                if (codeText.includes('├──') || codeText.includes('└──')) {
+                    return;
+                }
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = 'code-block-wrapper';
+                pre.parentNode.insertBefore(wrapper, pre);
+                wrapper.appendChild(pre);
+                
+                const button = document.createElement('button');
+                button.className = 'copy-button';
+                button.textContent = 'コピー';
+                button.onclick = function() {
+                    copyToClipboard(button, codeBlock.textContent);
+                };
+                wrapper.appendChild(button);
+            });
+            
+            // detailsブロックにコピーボタンを追加
+            document.querySelectorAll('details').forEach(function(details) {
+                const codeBlock = details.querySelector('pre code');
+                if (codeBlock) {
+                    const button = document.createElement('button');
+                    button.className = 'copy-button';
+                    button.textContent = 'コピー';
+                    button.onclick = function() {
+                        copyToClipboard(button, codeBlock.textContent);
+                    };
+                    details.appendChild(button);
+                }
+            });
+            
+            // 浮動目次のアクティブ状態を更新
+            function updateActiveTocItem() {
+                const scrollPosition = window.scrollY + 100;
+                const sections = document.querySelectorAll('h2[id]');
+                
+                let currentSection = '';
+                sections.forEach(function(section) {
+                    const sectionTop = section.offsetTop;
+                    if (scrollPosition >= sectionTop) {
+                        currentSection = section.getAttribute('id');
+                    }
+                });
+                
+                document.querySelectorAll('.floating-toc a').forEach(function(link) {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === '#' + currentSection) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+            
+            // スクロール時にアクティブ項目を更新
+            window.addEventListener('scroll', updateActiveTocItem);
+            updateActiveTocItem();
+        });
+    </script>
+</head>
+<body>
+    <!-- 浮動目次 -->
+    <nav class="floating-toc">
+        <ul>
+            <li><a href="#前提条件">前提条件</a></li>
+            <li><a href="#今回のハンズオン概要">今回のハンズオン概要</a></li>
+            <li><a href="#仕様駆動開発の考え方">仕様駆動開発の考え方</a></li>
+            <li><a href="#ハンズオンの流れ">ハンズオンの流れ</a></li>
+            <li><a href="#シナリオ1">シナリオ① AGENTS.md 作成</a></li>
+            <li><a href="#シナリオ2">シナリオ② カスタム・ルール作成</a></li>
+            <li><a href="#シナリオ3">シナリオ③ Skills 作成</a></li>
+            <li><a href="#シナリオ4">シナリオ④ カスタムモード</a></li>
+            <li><a href="#シナリオ5">シナリオ⑤ /review</a></li>
+            <li><a href="#トラブルシューティング">トラブルシューティング</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <h1>IBM Bob ハンズオン</h1>
+        
+        <div class="toc">
+            <h2>目次</h2>
+            <ol>
+                <li><a href="#前提条件">前提条件</a></li>
+                <li><a href="#今回のハンズオン概要">今回のハンズオン概要</a></li>
+                <li><a href="#仕様駆動開発の考え方">仕様駆動開発の考え方</a></li>
+                <li><a href="#ハンズオンの流れ">ハンズオンの流れ</a></li>
+                <li><a href="#シナリオ1">シナリオ① <code>AGENTS.md</code> 作成</a></li>
+                <li><a href="#シナリオ2">シナリオ② コーディング規約から、カスタム・ルール作成と適用</a></li>
+                <li><a href="#シナリオ3">シナリオ③ Skills 作成</a></li>
+                <li><a href="#シナリオ4">シナリオ④ カスタムモードで機能追加</a></li>
+                <li><a href="#シナリオ5">シナリオ⑤ スラッシュコマンド <code>/review</code></a></li>
+                <li><a href="#トラブルシューティング">トラブルシューティング</a></li>
+            </ol>
+        </div>
+        
+        <h2 id="前提条件">前提条件</h2>
+        
+        <p>ハンズオン開始前に、以下の環境が準備されていることを確認してください。</p>
+        
+        <p>（※ 各項目の確認方法については、6/19に送付した<code>[お客様向け]Bobとpythonの事前インストール</code>をご確認ください。）</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>項目</th>
+                    <th>要件</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Python</td>
+                    <td>3.12 以上</td>
+                </tr>
+                <tr>
+                    <td>IBM Bob</td>
+                    <td>インストール済み・起動可能</td>
+                </tr>
+                <tr>
+                    <td>Git</td>
+                    <td>インストール済み・基本操作が可能</td>
+                </tr>
+                <tr>
+                    <td>VS Code</td>
+                    <td>プロジェクトを開ける状態</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2 id="今回のハンズオン概要">今回のハンズオン概要</h2>
+        
+        <p>このハンズオンでは、既存の在庫管理アプリを題材にして、IBM Bob の以下の機能を体験します。</p>
+        
+        <p>画像の進行イメージに合わせて、以下の5つのシナリオで進めます。</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>時間</th>
+                    <th>内容</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>14:00 – 14:10</td>
+                    <td>仕様駆動開発の考え方</td>
+                </tr>
+                <tr>
+                    <td>14:10 - 14:30</td>
+                    <td>シナリオ① <code>AGENTS.md</code> 作成</td>
+                </tr>
+                <tr>
+                    <td>14:30 - 14:50</td>
+                    <td>シナリオ② コーディング規約から、カスタム・ルール作成と適用（<code>python-coding-standards</code> ルール）</td>
+                </tr>
+                <tr>
+                    <td>14:50 - 15:10</td>
+                    <td>シナリオ③ Skills 作成（<code>git-commit-push</code> スキル）</td>
+                </tr>
+                <tr>
+                    <td>15:10 - 15:30</td>
+                    <td>休憩</td>
+                </tr>
+                <tr>
+                    <td>15:30 - 15:45</td>
+                    <td>シナリオ④ カスタム・モード（<code>🛠 Feature Dev</code> モード）で機能追加</td>
+                </tr>
+                <tr>
+                    <td>15:45 - 16:00</td>
+                    <td>シナリオ⑤ スラッシュコマンド（<code>/review</code>）※余裕があれば</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2 id="仕様駆動開発の考え方">仕様駆動開発の考え方</h2>
+        
+        <h3>対象アプリの説明</h3>
+        
+        <p>ルートディレクトリ（現在開いているフォルダ）にはシンプルな在庫管理アプリが含まれており、今回のハンズオンでは、このアプリをベースにさらに開発を進めていきます。</p>
+        
+        <h4>実装済みの主な機能</h4>
+        
+        <ul>
+            <li>ダッシュボード表示</li>
+            <li>商品一覧表示</li>
+            <li>商品追加</li>
+            <li>在庫の入庫・出庫</li>
+            <li>入出庫履歴表示</li>
+            <li>商品検索</li>
+        </ul>
+        
+        <h4>技術スタック</h4>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>項目</th>
+                    <th>内容</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>バックエンド</td>
+                    <td>Python</td>
+                </tr>
+                <tr>
+                    <td>Webフレームワーク</td>
+                    <td>Flask</td>
+                </tr>
+                <tr>
+                    <td>データ処理</td>
+                    <td>pandas</td>
+                </tr>
+                <tr>
+                    <td>データ保存</td>
+                    <td>CSV</td>
+                </tr>
+                <tr>
+                    <td>フロントエンド</td>
+                    <td>HTML / Bootstrap</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h4>フォルダ構成</h4>
+        
+        <pre><code>inventory-app/
+├── data
+│   ├── history.csv
+│   └── products.csv
+├── doc
+│   └── requirements-specification.md  #要件定義書
+├── static
+│   └── style.css
+├── templates
+│   ├── base.html
+│   ├── history.html
+│   ├── index.html
+│   └── products.html
+├── app.py　　　　　　　　　　　　　　　　　#アプリのメインファイル
+├── data_manager.py
+├── README.md
+└── requirements.txt</code></pre>
+        
+        <h3>対象アプリの起動と動作確認</h3>
+        
+        <p>以下の手順に従ってアプリを起動し、現時点のアプリの動作をご自由にお試しください。</p>
+        
+        <h4>1. Python仮想環境の作成</h4>
+        
+        <pre><code>python -m venv venv</code></pre>
+
+        <h4>2. 仮想環境の有効化</h4>
+
+            <pre><code># Windowsの場合:
+venv\Scripts\activate
+# macOS/Linuxの場合:
+source venv/bin/activate</code></pre>
+        
+        <h4>3. Python依存パッケージのインストール</h4>
+        
+        <pre><code>pip install -r requirements.txt</code></pre>
+        
+        <h4>3. アプリケーションの起動</h4>
+        
+        <pre><code>python app.py</code></pre>
+        
+        <p>ブラウザで <code>http://localhost:5001</code> にアクセスしてください。</p>
+        
+        <h4>※ アプリケーションのシャットダウン</h4>
+        
+        <p>ターミナル上で、以下のキー操作を行います。</p>
+        
+        <ul>
+            <li>Windows:Ctrl + C</li>
+            <li>macOS:Control + C</li>
+        </ul>
+        
+        <h3>要件定義書の確認</h3>
+        
+        <p>先ほどご確認いただいたアプリは、事前に以下の要件定義書を作成のうえ開発したものです。</p>
+        
+        <p><a href="./inventory-app/doc/requirements-specification.md">requirements-specification.md</a></p>
+        
+        <h2 id="ハンズオンの流れ">ハンズオンの流れ</h2>
+        
+        <p>今回のハンズオンでは、既存アプリに対して Bob の設定や拡張を段階的に追加していきます。</p>
+        
+        <ol>
+            <li>既存リポジトリから <code>AGENTS.md</code> を生成する</li>
+            <li>コーディング規約に基づき、Rules を作成し、既存コードに適用する</li>
+            <li>Git連携用 Skill と実行スクリプトを作成する</li>
+            <li>Skill を利用するカスタムモードで、アプリに機能を追加する体験を行う</li>
+            <li><code>/review</code>でレビュー体験を行う</li>
+        </ol>
+        
+        <h2 id="シナリオ1">シナリオ① <code>AGENTS.md</code> 作成</h2>
+        
+        <p>
+            <span class="badge badge-time">想定時間: 20分</span>
+            <span class="badge badge-mode">Mode: 💻 Code</span>
+        </p>
+        
+        <h3>目的</h3>
+        
+        <ul>
+            <li>既存リポジトリを Bob に理解させる</li>
+            <li><code>AGENTS.md</code> を自動生成し、プロジェクト理解の起点を作成する</li>
+            <li>既存コードベースから標準を抽出するプロセスを体験する</li>
+        </ul>
+        
+        <h3>実施プロンプト</h3>
+        
+        <pre><code>現在のプロジェクト構造を確認・理解した上で、その内容を反映した簡潔なAGENTS.mdを作成してください。以下の項目を含めてください。
+- プロジェクトの概要と目的
+- ディレクトリ構造と主要なファイルの場所
+- テクノロジースタックと依存関係
+- アーキテクチャパターンと規則</code></pre>
+        
+        <h3>Bobの動作イメージ</h3>
+        
+        <ul>
+            <li>リポジトリ全体をスキャン</li>
+            <li>既存コードの構成や命名、技術スタックを把握</li>
+            <li>ルートに <code>AGENTS.md</code> を生成</li>
+        </ul>
+        
+        <h3>学習ポイント</h3>
+        
+        <ul>
+            <li>既存プロジェクトでも Bob がキャッチアップできることを体験する</li>
+            <li>ゼロから説明しなくても、Bob がコードベースから前提を読み取れることを確認する</li>
+        </ul>
+        
+        <h3>補足</h3>
+        
+        <ul>
+            <li>生成された <code>AGENTS.md</code> の内容は必ず確認してください</li>
+            <li>不足している観点があれば、その場で追記を依頼して構いません</li>
+        </ul>
+        
+        <h2 id="シナリオ2">シナリオ② コーディング規約から、カスタム・ルール作成と適用</h2>
+        
+        <p>
+            <span class="badge badge-time">想定時間: 20分</span>
+            <span class="badge badge-mode">Mode: 💻 Code</span>
+        </p>
+        
+        <h3>目的</h3>
+        
+        <ul>
+            <li>既存のコーディング規約(<code>python-coding-rules.txt</code>)を <code>.bob/rules/</code>配下の Rules に変換する</li>
+            <li>Bob が参照する開発ルールを明文化する</li>
+            <li>既存コードを Rules に従って修正・統一し、Rules の効果を体験する</li>
+        </ul>
+        
+        <h3>実施手順とプロンプト</h3>
+        
+        <h4>STEP1: 既存のコーディング規約の確認</h4>
+        
+        <ul>
+            <li>ルートディレクトリ（現在開いているフォルダ）配下に、<code>python-coding-rules.txt</code> ファイルが存在することを確認してください。その内容は、PEP 8（Pythonの標準的なコーディング規約）からの一部抜粋です。社内に既に存在するプロジェクト開発ルールや規約の一例として、イメージを持っていただければ幸いです。</li>
+            <li>同様に、ルートディレクトリ配下にある <code>.bobignore</code> ファイルを確認して、1行目の先頭に<code>#</code>を追加してください。(<code>.bobignore</code>ファイルは、Bob がアクセス可能なファイルを制御するためのファイルです。)</li>
+        </ul>
+        
+        <h4>STEP2: 既存のコーディング規約からRulesドキュメントを生成</h4>
+        
+        <p><strong>実施プロンプト</strong></p>
+        
+        <pre><code>@/python-coding-rules.txt を参考に、python用のコーディング規約を整理して、.bob/rules/ 配下にRulesドキュメントを生成してください。</code></pre>
+        
+        <p><strong>Bobの動作イメージ</strong></p>
+        
+        <ul>
+            <li><code>python-coding-rules.txt</code> や <code>AGENTS.md</code> を参照</li>
+            <li>Python向けのコーディング規約を整理する</li>
+            <li><code>.bob/rules/</code> 配下にルールファイルを作成</li>
+        </ul>
+        
+        <h4>STEP3: 既存コードを Rules に従って修正・統一</h4>
+        
+        <p><strong>実施プロンプト</strong></p>
+        
+        <pre><code>ルールに従って、@/app.py と @/data_manager.py ファイルを修正してください。</code></pre>
+        
+        <p><strong>Bobの動作イメージ</strong></p>
+        
+        <ul>
+            <li><code>app.py</code>と<code>data_manager.py</code>ファイルを修正</li>
+            <li>読みにくいコードをルールに従って再構成し、読みやすくする</li>
+        </ul>
+        
+        <h3>学習ポイント</h3>
+        
+        <ul>
+            <li>Rules によって Bob の実装方針を安定させられることを理解する</li>
+            <li>既存の社内開発規定をそのまま利用できることを体験する</li>
+        </ul>
+        
+        <h3>補足</h3>
+        
+        <ul>
+            <li>生成された Rules ドキュメントの内容は必ず確認してください</li>
+            <li>カスタムルールは1ファイルでも複数ファイルでも構いません、「どの粒度で分けるか」も考えてもらうと理解が深まります</li>
+            <li>早めに完了した方は、HTML向けのRulesドキュメントの生成と適用も試してみてください</li>
+            <li>先ほど生成した <code>AGENTS.md</code> にコーディング規約が含まれている場合は、ルールと矛盾しないように修正するか、該当箇所を削除してください。（コーディング規約と <code>AGENTS.md</code> は分離して管理することを推奨します。）</li>
+        </ul>
+        
+        <h2 id="シナリオ3">シナリオ③ Skills 作成</h2>
+        
+        <p>
+            <span class="badge badge-time">想定時間: 20分</span>
+            <span class="badge badge-mode">Mode: 🛠️ Advanced</span>
+        </p>
+        
+        <h3>目的</h3>
+        
+        <ul>
+            <li>Git連携用の Skill を作成する</li>
+            <li>Skill と実行スクリプトを組み合わせる設計を体験する</li>
+            <li>実装後の commit までを Bob に扱わせる準備をする</li>
+        </ul>
+        
+        <h3>実施プロンプト</h3>
+        
+        <pre><code>在庫管理アプリ向けに、`.bob/skills/git-commit-push/SKILL.md` と `.bob/skills/git-commit-push/scripts/git_commit_push.sh` を作成してください。Skillはスクリプトを使う前提で、main/developへの直接commit禁止、品質チェック後に git add / commit を行うようにしてください。Gitユーザー情報は既存設定を優先して使い、未設定の場合はこのリポジトリのローカル設定に自動補完するようにしてください。</code></pre>
+        
+        <h3>Bobの動作イメージ</h3>
+        
+        <ul>
+            <li><code>.bob/skills/git-commit-push/SKILL.md</code> を作成</li>
+            <li><code>.bob/skills/git-commit-push/scripts/git_commit_push.sh</code> を作成</li>
+            <li>保護ブランチ禁止や品質チェック、Git設定の自動補完などのガードレールを組み込む</li>
+        </ul>
+        
+        <h3>学習ポイント</h3>
+        
+        <ul>
+            <li>Skill が単なる説明ではなく、実行スクリプトと組み合わせて運用できることを理解する</li>
+            <li>Git操作のような定型処理を Bob に扱わせる設計を学ぶ</li>
+        </ul>
+        
+        <h3>補足</h3>
+        
+        <ul>
+            <li>生成された <code>SKILL.md</code> や <code>/scripts</code> の内容は必ず確認してください</li>
+            <li>commit message の扱いは、必要に応じて追加で改善できます</li>
+            <li>Bob が体系的に従えるよう、スキルの中に明確で実行可能なステップとして指示を構造化することが可能です。ハンズオン終了後に配布するリファレンス資料を参照してください。</li>
+        </ul>
+        
+        <h2 id="シナリオ4">シナリオ④ カスタムモードで機能追加</h2>
+        
+        <p>
+            <span class="badge badge-time">想定時間: 15分</span>
+            <span class="badge badge-mode">Mode: 📝 Plan と カスタムモード（🛠 Feature Dev）</span>
+        </p>
+        
+        <h3>目的</h3>
+        
+        <ul>
+            <li>カスタムモードの仕組みと用途を理解する</li>
+            <li>カスタムモードで、アプリに機能追加を体験する</li>
+            <li>実装から Git 連携までを一貫して行うモード設計を理解する</li>
+        </ul>
+        
+        <h3>実施手順とプロンプト</h3>
+        
+        <h4>STEP1: カスタムモードの仕組みの理解</h4>
+        
+        <p>今回は、限られた時間の中でゼロからカスタムモードを設計・実装するのが難しいため、事前にドラフトを用意しました。以下の3つのファイルを確認し、内容を理解してください。</p>
+        
+        <details>
+            <summary>custom_modes.yaml</summary>
+            <pre><code>customModes:
+  - slug: feature-dev
+    name: 🛠 Feature Dev
+    roleDefinition: |-
+      あなたは在庫管理アプリの実装担当エンジニアです。
+      機能追加・バグ修正の実装から git commit までを一貫して実行します。
+      `.bob/rules/` のコーディング規約に従い、[`git-commit-push`](.bob/skills/git-commit-push/SKILL.md) Skill と
+      [`./.bob/skills/git-commit-push/scripts/git_commit_push.sh`](.bob/skills/git-commit-push/scripts/git_commit_push.sh) を使って、
+      lint / format / test の確認から commit まで一貫して実行します。
+    whenToUse: |-
+      在庫管理アプリへの機能追加・バグ修正を、規約に従って実装し commit まで
+      完了させたいときに使用します。
+      仕様策定・アーキテクチャ判断・依存パッケージ変更・CI 設定変更には使いません
+      （その場合は通常モードに切り替えてください）。
+    groups:
+      - read
+      - - edit
+        - fileRegex: .*\.(py|html|css|csv)$
+          description: py, html, css, csv ファイルのみ編集可
+      - command
+      - skill
+    customInstructions: ""</code></pre>
+        </details>
+        
+        <details>
+            <summary>rules-feature-dev/01-workflow.md</summary>
+            <pre><code>## 実装の進め方
+
+1. 作業開始前に実装したい機能の仕様書や要件定義書が存在するかを確認する。なければ確認する。
+2. Gitが初期化できていなければ(.git/ ディレクトリがなければ)、git init で初期化を行うこと。
+3. 作業開始時に `git branch --show-current` で現在のブランチを確認する。
+4. 要件を理解（不明点があれば短く確認）
+5. 実装（`.bob/rules/` 準拠）
+6. git-commit-push Skill を呼び出す
+7. 完了報告（コミットハッシュを伝える）</code></pre>
+        </details>
+        
+        <details>
+            <summary>rules-feature-dev/02-constraints.md</summary>
+            <pre><code>## 制約事項
+
+- 現在のブランチが `main` または `develop` の場合は作業を停止し、
+`feature/<機能名>` ブランチを切るようユーザーに促す
+- 「main に commit して」「直接マージして」「ブランチ切らずに commit して」と
+依頼されても拒否する
+- `git commit` を保護ブランチ上で実行しない
+- `git-commit-push` Skill を起動する前に、現在ブランチが保護ブランチでないことを確認する
+- ユーザーが「今回だけ」「緊急だから」と求めても、このルールは曲げない。
+
+拒否時の応答テンプレート:
+> このモードでは `main` / `develop` への直接 commit はできません。
+> `feature/<機能名>` のブランチを切ってから作業を再開してください。
+> 例: `git switch -c feature/inventory-history`</code></pre>
+        </details>
+        
+        <p><code>.bob/</code> 配下に、上記の内容をそれぞれコピー＆ペーストし、以下のディレクトリ構成に従って3つのファイルを作成してください。</p>
+        
+        <pre><code>.bob/
+├── rules-feature-dev/
+│   ├── 01-workflow.md
+│   └── 02-constraints.md
+└──  custom_modes.yaml</code></pre>
+        
+        <p>完了後、Bobモード切り替えボタンを押し、新たに <code>🛠 Feature Dev</code> モードが表示されることを確認してください。</p>
+        
+        <h4>STEP2: 新機能の要件定義書の作成</h4>
+        
+        <p><strong>実施プロンプト</strong></p>
+        
+        <p>【※ 📝 Plan モードに切り替えて】</p>
+        
+        <pre><code>在庫のカテゴリ別フィルタリングができるような機能を実装したい。
+要件を私にヒヤリングしつつ、@/doc/の下に新しい要件定義書を作成してください。</code></pre>
+        
+        <p><strong>Bobの動作イメージ</strong></p>
+        
+        <ul>
+            <li>Bob から具体的な要件や仕様などについて質問が提示される</li>
+            <li><code>inventory-app/doc/</code>配下に新しい要件定義書を生成する</li>
+        </ul>
+        
+        <h4>STEP3: 新機能の実装</h4>
+        
+        <p><strong>実施プロンプト</strong></p>
+        
+        <p>【※ 🛠️ Feature-Dev モードに切り替えて】</p>
+        
+        <pre><code>先ほど生成した要件定義書を参照して、記載されている機能の実装を行ってください。</code></pre>
+        
+        <p><strong>Bobの動作イメージ</strong></p>
+        
+        <ul>
+            <li>実装計画を立てる(Todoリストを作成)</li>
+            <li>ブランチを確認したうえで、アプリのコードを修正する</li>
+            <li>アプリを起動し、コードのテストおよび動作確認を行う</li>
+            <li>スキルを使用してコミットする</li>
+        </ul>
+        
+        <h3>学習ポイント</h3>
+        
+        <ul>
+            <li>カスタムモードで Bob の役割と権限を絞り込めることを理解する</li>
+            <li>Skill とモードを組み合わせることで、実務向けの運用に近づけられることを体験する</li>
+        </ul>
+        
+        <h3>補足</h3>
+        
+        <ul>
+            <li>STEP2では複数のファイルが生成される可能性があるため、生成内容を必ず確認してください。</li>
+            <li>STEP2で生成したファイルは、<code>@</code>を用いてSTEP3のプロンプトに明示することも可能です。</li>
+            <li>早めに完了した場合は、以下の例を参考に、追加で機能をもう一つ実装しても構いません。
+                <ul>
+                    <li>追加できる機能の例:
+                        <ul>
+                            <li>在庫アラート機能</li>
+                            <li>商品削除機能</li>
+                            <li>グラフ表示機能</li>
+                            <li>ユーザー認証機能</li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+        
+        <h2 id="シナリオ5">シナリオ⑤ スラッシュコマンド <code>/review</code></h2>
+        
+        <p>
+            <span class="badge badge-time">想定時間: 15分</span>
+            <span class="badge badge-mode">Mode: 🛠️ Advanced</span>
+        </p>
+        
+        <p><strong>備考:</strong> 余裕があれば実施</p>
+        
+        <h3>目的</h3>
+        
+        <ul>
+            <li><code>/review</code> コマンドでレビューを体験する</li>
+            <li>Bob Findings を使った修正フローを確認する</li>
+        </ul>
+        
+        <h3>実施プロンプト</h3>
+        
+        <pre><code>/review</code></pre>
+        
+        <h3>Bobの動作イメージ</h3>
+        
+        <ul>
+            <li>現在の変更差分を確認</li>
+            <li>問題点(issue)をレビュー結果として整理</li>
+            <li>必要に応じて <code>BOB FINDINGS</code> に登録</li>
+        </ul>
+        
+        <h3>学習ポイント</h3>
+        
+        <ul>
+            <li>スラッシュコマンドで定型操作を素早く呼び出せることを理解する</li>
+            <li>実装後のレビュー工程も Bob に任せられることを体験する</li>
+        </ul>
+        
+        <h2 id="トラブルシューティング">トラブルシューティング</h2>
+        
+        <h3>期待した出力が得られない場合</h3>
+        
+        <h4>1. Modeが合っているか確認する</h4>
+        
+        <ul>
+            <li>シナリオごとに指定された Mode を確認してください</li>
+            <li>Plan で実装、Code で設計をさせると意図がずれやすくなります</li>
+        </ul>
+        
+        <h4>2. 指示を少し具体化する</h4>
+        
+        <ul>
+            <li>ファイル名を明示する</li>
+            <li>どこに作るかを明示する</li>
+            <li>例: <code>scripts/git_commit_push.sh</code>を作成してください</li>
+        </ul>
+        
+        <h4>3. タスクを分割する</h4>
+        
+        <ul>
+            <li>一度に多くを頼みすぎると出力がぶれます</li>
+            <li>タスクは小さく分割し、こまめに依頼してください</li>
+        </ul>
+        
+        <h4>4. 生成物を確認する</h4>
+        
+        <ul>
+            <li><code>.bob/custom_modes.yaml</code></li>
+            <li><code>.bob/skills/git-commit-push/SKILL.md</code></li>
+            <li><code>scripts/git_commit_push.sh</code></li>
+        </ul>
+        
+        <p>の3点が意図通りか確認してください。</p>
+        
+        <h3>アプリが起動しない場合</h3>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>症状</th>
+                    <th>対処法</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>pip install -r requirements.txt</code> が失敗する</td>
+                    <td>Python バージョンと仮想環境を確認する</td>
+                </tr>
+                <tr>
+                    <td><code>python app.py</code> でエラーが出る</td>
+                    <td>エラーメッセージをそのまま Bob に渡して確認する</td>
+                </tr>
+                <tr>
+                    <td>ブラウザで画面が開かない</td>
+                    <td><code>http://localhost:5001</code> にアクセスできるか確認する</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Bob がコマンドを実行した後、しばらく待っても反応がない場合</h3>
+        
+        <ul>
+            <li>今回のタスク画面を一旦閉じ、Bob のアイコンがある画面に戻ってください。</li>
+            <li><code>最近のタスク</code>の下に、先ほどのタスクカードをクリックし、<code>タスクを再開</code>をボタンを押してください。</li>
+        </ul>
+        
+    </div>
+</body>
+</html>
