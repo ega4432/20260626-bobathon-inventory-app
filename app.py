@@ -71,14 +71,37 @@ def add_product():
     """
     name = request.form.get('name')
     category = request.form.get('category')
-    quantity = int(request.form.get('quantity', 0))
-    price = float(request.form.get('price', 0))
     
-    if name and category:
-        product_id = data_manager.add_product(name, category, quantity, price)
-        flash(f'商品「{name}」を追加しました（ID: {product_id}）', 'success')
-    else:
-        flash('商品名とカテゴリは必須です', 'error')
+    # 入力値の取得とバリデーション
+    quantity_str = request.form.get('quantity', '0')
+    price_str = request.form.get('price', '0')
+    
+    try:
+        # NaNチェック（大文字小文字を区別しない）
+        if quantity_str.lower().strip() == 'nan':
+            raise ValueError("数量にNaNは使用できません")
+        if price_str.lower().strip() == 'nan':
+            raise ValueError("価格にNaNは使用できません")
+        
+        # 型変換
+        quantity = int(quantity_str)
+        price = float(price_str)
+        
+        # 追加のバリデーション
+        if quantity < 0:
+            raise ValueError("数量は0以上である必要があります")
+        if price < 0:
+            raise ValueError("価格は0以上である必要があります")
+        
+        # 商品追加処理
+        if name and category:
+            product_id = data_manager.add_product(name, category, quantity, price)
+            flash(f'商品「{name}」を追加しました（ID: {product_id}）', 'success')
+        else:
+            flash('商品名とカテゴリは必須です', 'error')
+            
+    except ValueError as e:
+        flash(f'入力エラー: {str(e)}', 'error')
     
     return redirect(url_for('products'))
 
@@ -97,20 +120,35 @@ def update_product(product_id):
         Response: 商品管理画面へのリダイレクト
     """
     action = request.form.get('action')
-    quantity = int(request.form.get('quantity', 0))
+    quantity_str = request.form.get('quantity', '0')
     
-    if action == '入庫':
-        quantity_change = quantity
-    elif action == '出庫':
-        quantity_change = -quantity
-    else:
-        flash('無効な操作です', 'error')
-        return redirect(url_for('products'))
-    
-    if data_manager.update_product_quantity(product_id, quantity_change, action):
-        flash(f'{action}処理が完了しました', 'success')
-    else:
-        flash('在庫更新に失敗しました（在庫不足の可能性があります）', 'error')
+    try:
+        # NaNチェック（大文字小文字を区別しない）
+        if quantity_str.lower().strip() == 'nan':
+            raise ValueError("数量にNaNは使用できません")
+        
+        # 型変換
+        quantity = int(quantity_str)
+        
+        # 追加のバリデーション
+        if quantity < 0:
+            raise ValueError("数量は0以上である必要があります")
+        
+        if action == '入庫':
+            quantity_change = quantity
+        elif action == '出庫':
+            quantity_change = -quantity
+        else:
+            flash('無効な操作です', 'error')
+            return redirect(url_for('products'))
+        
+        if data_manager.update_product_quantity(product_id, quantity_change, action):
+            flash(f'{action}処理が完了しました', 'success')
+        else:
+            flash('在庫更新に失敗しました（在庫不足の可能性があります）', 'error')
+            
+    except ValueError as e:
+        flash(f'入力エラー: {str(e)}', 'error')
     
     return redirect(url_for('products'))
 
